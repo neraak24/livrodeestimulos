@@ -1748,7 +1748,7 @@ body{
 
             <a class="card red" href="estimulo.html?t=prolecseranimal">
               <div class="icon-box"><div class="pixel-symbol symbol-red"></div></div>
-              <div class="label">ANIMAL<br>OU NÃO</div>
+              <div class="label">CATEGORIZAÇÃO<br>SEMÂNTICA</div>
             </a>
 
             <a class="card blue" href="estimulo.html?t=prolecserexpositiva">
@@ -1763,17 +1763,17 @@ body{
 
             <a class="card red" href="estimulo.html?t=prolecserestruturas">
               <div class="icon-box"><div class="pixel-symbol symbol-red"></div></div>
-              <div class="label">ESTRUTURAS<br>GRAMATICAIS</div>
+              <div class="label">ESTRUTURAS<br>GRAMATICAIS I</div>
             </a>
 
-            <a class="card blue" href="estimulo.html?t=prolecserjulgamento">
+            <a class="card blue" href="estimulo.html?t=prolecserestruturas2">
               <div class="icon-box"><div class="pixel-symbol symbol-blue"></div></div>
-              <div class="label">JULGAMENTO<br>GRAMATICAL</div>
+              <div class="label">ESTRUTURAS<br>GRAMATICAIS II</div>
             </a>
 
-            <a class="card green" href="estimulo.html?t=prolecserreal">
+            <a class="card green" href="estimulo.html?t=prolecserjulgamento">
               <div class="icon-box"><div class="pixel-symbol symbol-green"></div></div>
-              <div class="label">REAL OU<br>INVENTADA</div>
+              <div class="label">JULGAMENTO<br>GRAMATICAL</div>
             </a>
 
           </div>
@@ -1788,6 +1788,31 @@ body{
 
         <div class="page right">
           <div class="card-grid">
+
+                        <a class="card red" href="estimulo.html?t=prolecserreal">
+              <div class="icon-box"><div class="pixel-symbol symbol-red"></div></div>
+              <div class="label">SELEÇÃO<br>LEXICAL</div>
+            </a>
+
+            <a class="card blue" href="estimulo.html?t=prolecserleitpalavras">
+              <div class="icon-box"><div class="pixel-symbol symbol-blue"></div></div>
+              <div class="label">LEITURA DE<br>PALAVRAS</div>
+            </a>
+
+            <a class="card green" href="estimulo.html?t=prolecserleitpseudo">
+              <div class="icon-box"><div class="pixel-symbol symbol-green"></div></div>
+              <div class="label">LEITURA DE<br>PSEUDOPALAVRAS</div>
+            </a>
+
+            <a class="card red" href="estimulo.html?t=prolecsersinais">
+              <div class="icon-box"><div class="pixel-symbol symbol-red"></div></div>
+              <div class="label">SINAIS DE<br>PONTUAÇÃO</div>
+            </a>
+
+            <a class="card blue" href="estimulo.html?t=prolecserleitura">
+              <div class="icon-box"><div class="pixel-symbol symbol-blue"></div></div>
+              <div class="label">COMPREENSÃO<br>DE LEITURA</div>
+            </a>
 
             <a class="card add" href="#">
               <div class="icon-box"><div class="plus"></div></div>
@@ -1911,7 +1936,15 @@ const tabs = [...document.querySelectorAll('.tab')];
 
 let current = 0;
 
+// Lembra a aba aberta: ao voltar de uma página de estímulo, o livro reabre na mesma aba.
+const ABA_KEY = 'livroEstimulosAba';
+try{
+  const salva = parseInt(sessionStorage.getItem(ABA_KEY), 10);
+  if(!isNaN(salva) && salva >= 0 && salva < spreads.length) current = salva;
+}catch(e){}
+
 function render(){
+  try{ sessionStorage.setItem(ABA_KEY, current); }catch(e){}
   spreads.forEach((spread,index)=>{
     const becomesActive = index === current && !spread.classList.contains('active');
     spread.classList.toggle('active',index === current);
