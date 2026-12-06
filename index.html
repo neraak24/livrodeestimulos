@@ -1331,28 +1331,22 @@ body{
 .page-title.t-left{background:var(--yellow)}
 .page-title.t-right{background:var(--blue)}
 
-/* ===== Abas nas páginas: borda das folhas aparecendo acima da capa, com as abas "plantadas" nela ===== */
-.page-edge{
+
+/* ===== Abas saindo de trás da capa (como marcadores entre as páginas) ===== */
+.tabs{z-index:1; top:-33px;}
+/* a lombada atravessa a faixa do topo: a divisória fica só à esquerda e à direita dela */
+.spine::before{
+  content:"";
   position:absolute;
-  z-index:6;
-  left:29px; right:22px;
-  top:-9px; height:26px;
-  border:5px solid var(--ink);
-  border-bottom:0;
-  background:
-    linear-gradient(90deg,
-      transparent calc(50% - 21px),
-      var(--ink) calc(50% - 21px) calc(50% - 17px),
-      #91c85e calc(50% - 17px) calc(50% + 17px),
-      var(--ink) calc(50% + 17px) calc(50% + 21px),
-      transparent calc(50% + 21px)),
-    repeating-linear-gradient(0deg, rgba(139,111,55,.18) 0 2px, transparent 2px 6px),
-    linear-gradient(90deg, var(--paper) 0 50%, var(--paper-r) 50%);
-  box-shadow:inset 0 -4px 0 rgba(139,111,55,.28);
+  left:0; right:0; top:-29px; height:29px;
+  box-sizing:border-box;
+  border-top:9px solid var(--ink);
+  background:inherit;
+  background-clip:padding-box;
   pointer-events:none;
 }
-@media(max-width:900px){ .page-edge{left:23px; right:17px;} }
-@media(max-width:650px){ .page-edge{display:none;} }
+@media(max-width:900px){ .spine::before{top:-24px; height:24px;} }
+@media(max-width:650px){ .tabs{z-index:1000; top:-39px;} .spine::before{display:none;} }
 </style>
 </head>
 
@@ -1375,7 +1369,6 @@ body{
     <div class="cover">
 
       <!-- Tabs -->
-      <div class="page-edge"></div>
       <nav class="tabs">
         <button class="tab active" data-index="0">WISC</button>
         <button class="tab" data-index="1">NEPSY</button>
@@ -2201,6 +2194,41 @@ render();
   const mo = new MutationObserver(place);
   document.querySelectorAll('.spread').forEach(function(sp){ mo.observe(sp, {attributes:true, attributeFilter:['class']}); });
   setTimeout(place, 50);
+})();
+</script>
+
+<script>
+/* Abas: nenhuma fica em cima da lombada — as que não cabem à esquerda dela começam logo depois, à direita. */
+(function(){
+  function layoutTabs(){
+    const tabs = document.querySelector('.tabs');
+    const spread = document.querySelector('.spread.active');
+    if(!tabs || !spread) return;
+    const spine = spread.querySelector('.spine');
+    const list = Array.prototype.slice.call(tabs.querySelectorAll('.tab'));
+    list.forEach(function(t){ t.style.marginLeft = ''; });
+    if(!spine || window.innerWidth <= 650 || !spine.offsetWidth) return;
+    const PAD = 10;
+    const spineL = spread.offsetLeft + spread.clientLeft + spine.offsetLeft - PAD;
+    const spineR = spineL + spine.offsetWidth + PAD * 2;
+    const cs = getComputedStyle(tabs);
+    const gap = parseFloat(cs.columnGap || cs.gap) || 0;
+    let x = tabs.offsetLeft;
+    list.forEach(function(t){
+      const w = t.offsetWidth;
+      if(x + w > spineL && x < spineR){
+        t.style.marginLeft = (spineR - x) + 'px';
+        x = spineR;
+      }
+      x += w + gap;
+    });
+  }
+  window.addEventListener('load', layoutTabs);
+  window.addEventListener('resize', layoutTabs);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(layoutTabs);
+  const mo = new MutationObserver(layoutTabs);
+  document.querySelectorAll('.spread').forEach(function(sp){ mo.observe(sp, {attributes:true, attributeFilter:['class']}); });
+  setTimeout(layoutTabs, 80);
 })();
 </script>
 </body>
