@@ -1309,6 +1309,50 @@ body{
 .tab:nth-child(7).active{background:#e58585 !important}
 .tab:nth-child(8).active{background:#d4b96a !important}
 .tab:nth-child(9).active{background:#a78bd0 !important}
+
+/* ===== Coruja: título de cada lado do livro ===== */
+.page-title{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 22px;
+  padding:10px 14px;
+  width:fit-content;
+  max-width:100%;
+  border:5px solid var(--ink);
+  box-shadow:5px 0 0 var(--ink);
+  font-family:'Press Start 2P',monospace;
+  font-size:10px;
+  line-height:1.4;
+  letter-spacing:.04em;
+  color:var(--ink);
+  text-align:center;
+}
+.page-title.t-left{background:var(--yellow)}
+.page-title.t-right{background:var(--blue)}
+
+/* ===== Abas nas páginas: borda das folhas aparecendo acima da capa, com as abas "plantadas" nela ===== */
+.page-edge{
+  position:absolute;
+  z-index:6;
+  left:29px; right:22px;
+  top:-9px; height:26px;
+  border:5px solid var(--ink);
+  border-bottom:0;
+  background:
+    linear-gradient(90deg,
+      transparent calc(50% - 21px),
+      var(--ink) calc(50% - 21px) calc(50% - 17px),
+      #91c85e calc(50% - 17px) calc(50% + 17px),
+      var(--ink) calc(50% + 17px) calc(50% + 21px),
+      transparent calc(50% + 21px)),
+    repeating-linear-gradient(0deg, rgba(139,111,55,.18) 0 2px, transparent 2px 6px),
+    linear-gradient(90deg, var(--paper) 0 50%, var(--paper-r) 50%);
+  box-shadow:inset 0 -4px 0 rgba(139,111,55,.28);
+  pointer-events:none;
+}
+@media(max-width:900px){ .page-edge{left:23px; right:17px;} }
+@media(max-width:650px){ .page-edge{display:none;} }
 </style>
 </head>
 
@@ -1331,6 +1375,7 @@ body{
     <div class="cover">
 
       <!-- Tabs -->
+      <div class="page-edge"></div>
       <nav class="tabs">
         <button class="tab active" data-index="0">WISC</button>
         <button class="tab" data-index="1">NEPSY</button>
@@ -1455,6 +1500,11 @@ body{
             <a class="card green" href="estimulo.html?t=nepsyteoriadamente">
               <div class="icon-box"><div class="pixel-symbol symbol-green"></div></div>
               <div class="label">TEORIA<br>DA MENTE</div>
+            </a>
+
+            <a class="card red" href="estimulo.html?t=nepsymemnomes">
+              <div class="icon-box"><div class="pixel-symbol symbol-red"></div></div>
+              <div class="label">MEM.<br>NOMES</div>
             </a>
 
             <a class="card add" href="#">
@@ -1957,21 +2007,22 @@ body{
       <section class="spread">
 
         <div class="page left">
+          <div class="page-title t-left">1º AO 2º ANO</div>
           <div class="card-grid">
 
             <a class="card red" href="estimulo.html?t=coruja1e2rn">
               <div class="icon-box"><div class="pixel-symbol symbol-red"></div></div>
-              <div class="label">REPRESENTAÇÃO<br>NUMÉRICA 1º–2º</div>
+              <div class="label">REPRESENTAÇÃO<br>NUMÉRICA</div>
             </a>
 
             <a class="card blue" href="estimulo.html?t=coruja1e2fn">
               <div class="icon-box"><div class="pixel-symbol symbol-blue"></div></div>
-              <div class="label">FATOS NUMÉRICOS<br>1º–2º</div>
+              <div class="label">FATOS<br>NUMÉRICOS</div>
             </a>
 
             <a class="card green" href="estimulo.html?t=coruja1e2rp">
               <div class="icon-box"><div class="pixel-symbol symbol-green"></div></div>
-              <div class="label">PROBLEMAS<br>1º–2º</div>
+              <div class="label">RESOLUÇÃO DE<br>PROBLEMAS</div>
             </a>
 
           </div>
@@ -1985,21 +2036,22 @@ body{
         </div>
 
         <div class="page right">
+          <div class="page-title t-right">3º AO 5º ANO</div>
           <div class="card-grid">
 
             <a class="card red" href="estimulo.html?t=coruja3a5rn">
               <div class="icon-box"><div class="pixel-symbol symbol-red"></div></div>
-              <div class="label">REPRESENTAÇÃO<br>NUMÉRICA 3º–5º</div>
+              <div class="label">REPRESENTAÇÃO<br>NUMÉRICA</div>
             </a>
 
             <a class="card blue" href="estimulo.html?t=coruja3a5fn">
               <div class="icon-box"><div class="pixel-symbol symbol-blue"></div></div>
-              <div class="label">FATOS NUMÉRICOS<br>3º–5º</div>
+              <div class="label">FATOS<br>NUMÉRICOS</div>
             </a>
 
             <a class="card green" href="estimulo.html?t=coruja3a5rp">
               <div class="icon-box"><div class="pixel-symbol symbol-green"></div></div>
-              <div class="label">PROBLEMAS<br>3º–5º</div>
+              <div class="label">RESOLUÇÃO DE<br>PROBLEMAS</div>
             </a>
 
           </div>
@@ -2115,6 +2167,42 @@ render();
 
 </script>
 
+
+<script>
+/* Argolas: ficam fora da altura das fileiras de labels (cada argola é empurrada para o espaço livre mais próximo). */
+(function(){
+  function place(){
+    const sp = document.querySelector('.spread.active');
+    if(!sp) return;
+    const spine = sp.querySelector('.spine');
+    if(!spine) return;
+    const sb = spine.getBoundingClientRect();
+    if(sb.height <= sb.width) return;                       // layout de celular: não mexe
+    const H = sb.height, R = 25, M = 8;
+    const bands = Array.from(sp.querySelectorAll('.label')).map(function(l){
+      const r = l.getBoundingClientRect();
+      return [r.top - sb.top - M, r.bottom - sb.top + M];
+    });
+    function free(c){
+      return bands.every(function(b){ return c + R/2 <= b[0] || c - R/2 >= b[1]; });
+    }
+    Array.from(spine.querySelectorAll('.ring')).forEach(function(ring, i){
+      const nominal = H * [0.12, 0.35, 0.58, 0.81][i];
+      let best = nominal;
+      for(let d = 0; d < H; d += 1){
+        if(free(nominal + d) && nominal + d + R/2 < H - 10){ best = nominal + d; break; }
+        if(free(nominal - d) && nominal - d - R/2 > 10){ best = nominal - d; break; }
+      }
+      ring.style.top = (best - R/2) + 'px';
+    });
+  }
+  window.addEventListener('load', place);
+  window.addEventListener('resize', place);
+  const mo = new MutationObserver(place);
+  document.querySelectorAll('.spread').forEach(function(sp){ mo.observe(sp, {attributes:true, attributeFilter:['class']}); });
+  setTimeout(place, 50);
+})();
+</script>
 </body>
 </html>
 <script id="final-polish-js-v17">
